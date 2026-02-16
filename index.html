@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Hub</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f0f4f8; margin:0; padding:0; }
+  header { background:#4CAF50; color:white; text-align:center; padding:1.5rem; font-size:1.8rem; box-shadow:0 2px 5px rgba(0,0,0,0.2); }
+  main { max-width:800px; margin:2rem auto; padding:1rem; background:white; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.1); }
+  .paragraph { margin-bottom:1.5rem; padding:0.8rem; background:#e8f0fe; border-left:5px solid #4CAF50; border-radius:5px; }
+  .composition-box { width:100%; min-height:120px; padding:0.8rem; font-size:1rem; border-radius:5px; border:1px solid #ccc; margin-top:1rem; resize:vertical; }
+  button { background:#4CAF50; color:white; border:none; padding:0.8rem 1.5rem; font-size:1rem; border-radius:5px; cursor:pointer; margin-top:1rem; }
+  button:hover { background:#45a049; }
+  h2 { color:#333; }
+  ul { list-style-type: disc; padding-left:20px; }
+  ul li { margin-bottom:0.6rem; }
+</style>
+</head>
+<body>
+
+<header>Study Hub</header>
+
+<main>
+  <h2>Read Paragraphs</h2>
+  <div id="paragraphContainer"></div>
+
+  <h2>Add Your Paragraph</h2>
+  <textarea id="newParagraph" class="composition-box" placeholder="Type your paragraph here..."></textarea>
+  <br>
+  <button onclick="addParagraph()">Add Paragraph</button>
+
+  <h2>Write Your Composition</h2>
+  <textarea id="composition" class="composition-box" placeholder="Write your composition here..."></textarea>
+  <br>
+  <button onclick="submitComposition()">Submit</button>
+
+  <h2>Your Saved Compositions</h2>
+  <ul id="compositionList"></ul>
+</main>
+
+<script>
+  // Sample paragraphs
+  let paragraphs = [
+    "Paragraph 1: Environment pollution is a major global issue. Air, water, and soil pollution threaten human health and ecosystems.",
+    "Paragraph 2: Education is the key to progress. Reading, writing, and practicing regularly help students achieve their goals.",
+    "Paragraph 3: Technology has changed the way we communicate. Smartphones and the internet have made information accessible instantly."
+  ];
+
+  const paragraphContainer = document.getElementById("paragraphContainer");
+  const compositionList = document.getElementById("compositionList");
+
+  // Display paragraphs
+  function renderParagraphs() {
+    paragraphContainer.innerHTML = "";
+    paragraphs.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "paragraph";
+      div.textContent = p;
+      paragraphContainer.appendChild(div);
+    });
+  }
+
+  // Display saved compositions
+  function renderCompositions() {
+    compositionList.innerHTML = "";
+    const saved = JSON.parse(localStorage.getItem("compositions") || "[]");
+    saved.forEach((text, index) => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "Delete";
+      delBtn.style.marginLeft = "10px";
+      delBtn.onclick = () => deleteComposition(index);
+      li.appendChild(delBtn);
+      compositionList.appendChild(li);
+    });
+  }
+
+  // Add paragraph
+  function addParagraph() {
+    const newPara = document.getElementById("newParagraph").value;
+    if(newPara.trim() === "") { alert("Please type something!"); return; }
+    paragraphs.push(newPara);
+    renderParagraphs();
+    document.getElementById("newParagraph").value = "";
+    alert("Paragraph added successfully!");
+  }
+
+  // Submit composition
+  function submitComposition() {
+    const text = document.getElementById("composition").value;
+    if(text.trim() === "") { alert("Write something first!"); return; }
+    const saved = JSON.parse(localStorage.getItem("compositions") || "[]");
+    saved.push(text);
+    localStorage.setItem("compositions", JSON.stringify(saved));
+    document.getElementById("composition").value = "";
+    renderCompositions();
+    alert("Composition saved!");
+  }
+
+  // Delete composition
+  function deleteComposition(index) {
+    const saved = JSON.parse(localStorage.getItem("compositions") || "[]");
+    saved.splice(index,1);
+    localStorage.setItem("compositions", JSON.stringify(saved));
+    renderCompositions();
+  }
+
+  // Initial render
+  renderParagraphs();
+  renderCompositions();
+</script>
+
+</body>
+</html>
